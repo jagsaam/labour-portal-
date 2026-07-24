@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Labour Manager</title>
+<meta name="theme-color" content="#1A3A5C">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Noto+Sans+Tamil:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F0F4F8;
+  --primary: #1A3A5C;
+  --primary-light: #2558880;
+  --primary-mid: #255888;
+  --accent: #E87722;
+  --accent-light: #FDEBD0;
+  --green: #2D8A4E;
+  --green-light: #D4EDDA;
+  --red: #C0392B;
+  --red-light: #FADBD8;
+  --steel: #6B7A8D;
+  --card: #FFFFFF;
+  --border: #D8E2EC;
+  --text: #1C2B3A;
+  --text-soft: #5A6A7A;
+  --radius-xl: 24px;
+  --radius-lg: 16px;
+  --radius-md: 10px;
+  --radius-sm: 6px;
+  --nav-h: 72px;
+  --top-h: 60px;
+  --font: 'Baloo 2', sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: var(--bg); color: var(--text); font-family: var(--font); -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
+body { padding-top: var(--top-h); padding-bottom: var(--nav-h); min-height: 100vh; }
+button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+input, select, textarea { font-family: inherit; }
+
+/* ===== TOPBAR ===== */
+.topbar {
+  position: fixed; top: 0; left: 0; right: 0;
+  height: var(--top-h);
+  background: var(--primary);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 14px; z-index: 50;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+}
+.topbar-brand { display: flex; align-items: center; gap: 9px; color: #fff; }
+.topbar-icon { font-size: 22px; }
+.topbar-title { font-weight: 800; font-size: 17px; line-height: 1.1; }
+.topbar-sub { font-size: 11px; opacity: 0.75; font-weight: 500; }
+.icon-btn { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; font-size: 22px; color: #fff; border-radius: 50%; }
+
+/* ===== SCREENS ===== */
+.screen { display: none; padding: 14px; max-width: 640px; margin: 0 auto; }
+.screen.active { display: block; }
+
+/* ===== BOTTOM NAV ===== */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  height: var(--nav-h); background: var(--card);
+  border-top: 2px solid var(--border);
+  display: flex; z-index: 50;
+}
+.nav-btn { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--steel); }
+.nav-btn.active { color: var(--primary); }
+.nav-icon { font-size: 24px; }
+.nav-label { font-size: 11px; font-weight: 700; }
+
+/* ===== SECTION HEADER ===== */
+.section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.section-title { font-size: 18px; font-weight: 800; color: var(--primary); }
+.badge { background: var(--accent); color: #fff; border-radius: 999px; font-size: 12px; font-weight: 800; padding: 2px 9px; }
+
+/* ===== CARDS ===== */
+.card {
+  background: var(--card); border-radius: var(--radius-lg);
+  border: 1.5px solid var(--border); padding: 14px;
+  box-shadow: 0 2px 6px rgba(26,58,92,0.06);
+  margin-bottom: 12px;
+}
+
+/* ===== LABOUR CARDS ===== */
+.labour-card {
+  background: var(--card); border-radius: var(--radius-lg);
+  border: 1.5px solid var(--border);
+  display: flex; gap: 12px; align-items: center;
+  padding: 12px 14px; margin-bottom: 10px;
+  box-shadow: 0 2px 6px rgba(26,58,92,0.06);
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+.labour-card:active { border-color: var(--primary); }
+.labour-avatar {
+  width: 56px; height: 56px; border-radius: 50%;
+  object-fit: cover; flex-shrink: 0;
+  border: 2px solid var(--border);
+}
+.labour-avatar-placeholder {
+  width: 56px; height: 56px; border-radius: 50%;
+  background: var(--bg); border: 2px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px; flex-shrink: 0; color: var(--steel);
+}
+.labour-info { flex: 1; min-width: 0; }
+.labour-name { font-weight: 800; font-size: 15px; color: var(--text); }
+.labour-meta { font-size: 12px; color: var(--text-soft); font-weight: 600; margin-top: 2px; }
+.labour-chips { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 5px; }
+.chip {
+  font-size: 11px; font-weight: 700; padding: 2px 8px;
+  border-radius: 999px; border: 1.5px solid;
+}
+.chip-type { background: #EAF2FF; color: var(--primary); border-color: #B8D4F5; }
+.chip-grade-expert { background: #FFF3E0; color: #E65100; border-color: #FFB74D; }
+.chip-grade-middle { background: #E8F5E9; color: #2E7D32; border-color: #81C784; }
+.chip-grade-junior { background: #F3E5F5; color: #7B1FA2; border-color: #CE93D8; }
+.labour-id { font-size: 11px; color: var(--steel); font-weight: 700; }
+
+/* ===== SEARCH BAR ===== */
+.search-bar {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--card); border: 1.5px solid var(--border);
+  border-radius: var(--radius-lg); padding: 10px 14px;
+  margin-bottom: 14px;
+}
+.search-bar input { flex: 1; border: none; outline: none; font-size: 15px; font-weight: 600; background: transparent; color: var(--text); }
+.search-icon { font-size: 18px; color: var(--steel); }
+
+/* ===== ATTENDANCE SCREEN ===== */
+.att-date-bar {
+  display: flex; align-items: center; gap: 8px;
+  margin-bottom: 14px;
+}
+.att-date-bar input[type="date"] {
+  flex: 1; padding: 10px 12px; border-radius: var(--radius-md);
+  border: 1.5px solid var(--border); font-size: 15px; font-weight: 700; color: var(--primary); background: var(--card);
+}
+.att-filter-row { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+.att-filter-btn {
+  padding: 7px 14px; border-radius: 999px; border: 1.5px solid var(--border);
+  background: var(--card); font-size: 13px; font-weight: 700; color: var(--text-soft);
+}
+.att-filter-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+.att-row {
+  background: var(--card); border-radius: var(--radius-lg);
+  border: 1.5px solid var(--border);
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; margin-bottom: 8px;
+}
+.att-row-info { flex: 1; min-width: 0; }
+.att-row-name { font-size: 14px; font-weight: 800; }
+.att-row-meta { font-size: 12px; color: var(--text-soft); font-weight: 600; }
+.att-times { text-align: right; min-width: 90px; }
+.att-time-val { font-size: 13px; font-weight: 800; color: var(--primary); }
+.att-time-label { font-size: 10px; color: var(--steel); font-weight: 600; }
+.att-status { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+.att-status.present { background: var(--green); }
+.att-status.absent { background: #ccc; }
+.att-status.partial { background: var(--accent); }
+
+.att-summary-bar {
+  display: flex; gap: 10px; margin-bottom: 14px;
+}
+.att-summary-card {
+  flex: 1; background: var(--card); border: 1.5px solid var(--border);
+  border-radius: var(--radius-lg); padding: 12px 8px; text-align: center;
+}
+.att-sum-num { font-size: 26px; font-weight: 800; color: var(--primary); }
+.att-sum-label { font-size: 11px; font-weight: 700; color: var(--text-soft); }
+
+/* ===== REPORT SCREEN ===== */
+.report-stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px; }
+.report-stat-card {
+  background: var(--card); border: 1.5px solid var(--border);
+  border-radius: var(--radius-lg); padding: 14px 12px; text-align: center;
+}
+.report-stat-num { font-size: 28px; font-weight: 800; color: var(--primary); }
+.report-stat-label { font-size: 12px; font-weight: 700; color: var(--text-soft); }
+.report-section-title { font-size: 15px; font-weight: 800; color: var(--primary); margin: 14px 0 8px; }
+
+/* ===== MODAL ===== */
+.modal-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(26,58,92,0.5); z-index: 100;
+  align-items: flex-end; justify-content: center;
+}
+.modal-overlay.active { display: flex; }
+.modal {
+  background: var(--card); width: 100%; max-width: 500px;
+  border-radius: 26px 26px 0 0; padding: 20px;
+  max-height: 92vh; overflow-y: auto; position: relative;
+}
+.modal-close {
+  position: absolute; top: 14px; right: 14px;
+  font-size: 20px; width: 38px; height: 38px;
+  color: var(--steel); display: flex; align-items: center; justify-content: center;
+}
+.modal-title { font-size: 20px; font-weight: 800; color: var(--primary); margin-bottom: 16px; }
+.field-group { margin-bottom: 14px; }
+.field-label { display: block; font-size: 13px; font-weight: 700; color: var(--text-soft); margin-bottom: 5px; }
+.field-input {
+  width: 100%; padding: 11px 13px; border: 1.5px solid var(--border);
+  border-radius: var(--radius-md); font-size: 15px; color: var(--text);
+  background: var(--card); outline: none; font-family: var(--font);
+}
+.field-input:focus { border-color: var(--primary); }
+.field-select {
+  width: 100%; padding: 11px 13px; border: 1.5px solid var(--border);
+  border-radius: var(--radius-md); font-size: 15px; color: var(--text);
+  background: var(--card); outline: none; font-family: var(--font); -webkit-appearance: none;
+}
+.field-row { display: flex; gap: 10px; }
+.field-row .field-group { flex: 1; }
+.modal-actions { display: flex; gap: 10px; margin-top: 18px; }
+.primary-btn {
+  flex: 1; background: var(--primary); color: #fff;
+  font-weight: 800; font-size: 16px; padding: 14px;
+  border-radius: var(--radius-md);
+}
+.danger-btn {
+  flex: 1; background: var(--red-light); color: var(--red);
+  font-weight: 800; font-size: 16px; padding: 14px;
+  border-radius: var(--radius-md);
+}
+.secondary-btn {
+  display: block; width: 100%; background: var(--accent-light);
+  color: var(--accent); font-weight: 700; font-size: 15px;
+  padding: 12px; border-radius: var(--radius-md); margin-bottom: 10px;
+}
+.wide-btn { width: 100%; display: block; }
+
+/* ===== PHOTO PICKER IN MODAL ===== */
+.photo-picker-box {
+  width: 100px; height: 100px; border-radius: 50%;
+  border: 2px dashed var(--border); background: var(--bg);
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden; margin: 0 auto 10px; cursor: pointer;
+}
+.photo-picker-box img { width: 100%; height: 100%; object-fit: cover; }
+.photo-picker-placeholder { font-size: 36px; color: var(--steel); }
+.photo-btn-row { display: flex; gap: 8px; margin-bottom: 14px; }
+.photo-btn-row button { flex: 1; padding: 10px 8px; border-radius: var(--radius-md); border: 1.5px solid var(--border); background: var(--bg); font-size: 13px; font-weight: 700; color: var(--primary); }
+
+/* ===== DOC PICKER ===== */
+.doc-preview { display: flex; align-items: center; gap: 10px; background: var(--bg); border-radius: var(--radius-md); padding: 10px; margin-bottom: 8px; }
+.doc-icon { font-size: 28px; }
+.doc-name { font-size: 13px; font-weight: 700; color: var(--text); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.doc-remove { font-size: 18px; color: var(--red); }
+
+/* ===== ATTENDANCE MODAL ===== */
+.att-photo-ring {
+  width: 120px; height: 120px; border-radius: 50%;
+  border: 4px solid var(--primary); overflow: hidden;
+  margin: 0 auto 12px; background: #000;
+  display: flex; align-items: center; justify-content: center; font-size: 40px;
+}
+.att-photo-ring img { width: 100%; height: 100%; object-fit: cover; }
+.camera-preview { width: 100%; height: 220px; object-fit: cover; border-radius: var(--radius-lg); margin-bottom: 12px; background: #000; display: block; }
+.location-bar { background: var(--bg); border-radius: var(--radius-md); padding: 10px 12px; margin-bottom: 12px; font-size: 13px; font-weight: 600; color: var(--text-soft); display: flex; align-items: center; gap: 8px; }
+.location-bar .loc-icon { font-size: 18px; }
+.location-bar .loc-text { flex: 1; }
+.time-display { text-align: center; font-size: 36px; font-weight: 800; color: var(--primary); margin-bottom: 6px; letter-spacing: 1px; }
+.date-display { text-align: center; font-size: 14px; font-weight: 600; color: var(--text-soft); margin-bottom: 14px; }
+
+/* ===== SETTINGS ===== */
+.settings-section { margin-bottom: 22px; }
+.settings-label { font-size: 13px; font-weight: 800; color: var(--text-soft); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; }
+.settings-row {
+  background: var(--card); border: 1.5px solid var(--border);
+  border-radius: var(--radius-md); padding: 14px;
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 8px;
+}
+.settings-row-label { font-size: 15px; font-weight: 700; }
+.settings-row-value { font-size: 14px; color: var(--text-soft); max-width: 55%; text-align: right; word-break: break-all; }
+.settings-input { width: 100%; padding: 11px 13px; border: 1.5px solid var(--border); border-radius: var(--radius-md); font-size: 15px; font-family: var(--font); background: var(--card); color: var(--text); margin-bottom: 8px; }
+
+/* ===== TOAST ===== */
+.toast {
+  position: fixed; bottom: calc(var(--nav-h) + 12px); left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: #1C2B3A; color: #fff; padding: 11px 20px;
+  border-radius: 999px; font-weight: 700; font-size: 14px;
+  opacity: 0; pointer-events: none; z-index: 300;
+  transition: opacity 0.2s, transform 0.2s; white-space: nowrap;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ===== EMPTY STATE ===== */
+.empty-state { text-align: center; padding: 40px 20px; color: var(--text-soft); }
+.empty-icon { font-size: 48px; margin-bottom: 12px; }
+.empty-text { font-size: 15px; font-weight: 700; }
+.empty-sub { font-size: 13px; margin-top: 4px; }
+
+/* ===== DETAIL SCREEN ===== */
+.detail-hero {
+  display: flex; align-items: center; gap: 14px; margin-bottom: 16px;
+}
+.detail-avatar { width: 80px; height: 80px; border-radius: 50%; object-fit: cover; border: 3px solid var(--primary); }
+.detail-avatar-ph { width: 80px; height: 80px; border-radius: 50%; background: var(--bg); border: 3px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 36px; }
+.detail-name { font-size: 20px; font-weight: 800; }
+.detail-id { font-size: 13px; font-weight: 700; color: var(--steel); }
+.detail-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 5px; }
+.detail-info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.detail-info-cell { background: var(--bg); border-radius: var(--radius-md); padding: 10px 12px; }
+.detail-info-label { font-size: 11px; font-weight: 700; color: var(--steel); margin-bottom: 2px; }
+.detail-info-value { font-size: 14px; font-weight: 700; color: var(--text); }
+.back-btn { font-weight: 700; font-size: 15px; color: var(--primary); padding: 8px 0; margin-bottom: 12px; display: inline-block; }
+.att-history-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 12px; background: var(--card); border-radius: var(--radius-md);
+  border: 1.5px solid var(--border); margin-bottom: 6px; font-size: 13px;
+}
+.att-history-date { font-weight: 800; color: var(--text); }
+.att-history-times { color: var(--text-soft); font-weight: 600; }
+.att-history-photo { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+
+/* ===== PRINT ===== */
+@media print {
+  body * { visibility: hidden; }
+  #printArea, #printArea * { visibility: visible; }
+  #printArea { position: absolute; top: 0; left: 0; right: 0; }
+  .no-print { display: none !important; }
+}
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+/* Blood group chips */
+.chip-blood { background: #FFF0F0; color: #C0392B; border-color: #F5B7B1; }
+.add-fab {
+  position: fixed; bottom: calc(var(--nav-h) + 16px); right: 16px;
+  width: 56px; height: 56px; border-radius: 50%;
+  background: var(--accent); color: #fff; font-size: 28px;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 14px rgba(232,119,34,0.4); z-index: 40;
+}
+.id-card-badge { background: var(--primary); color: #fff; border-radius: var(--radius-sm); padding: 3px 8px; font-size: 12px; font-weight: 800; letter-spacing: 0.5px; }
+
+/* camera canvas hidden */
+#snapCanvas { display: none; }
+
+/* View doc link */
+.doc-view-link { color: var(--primary); font-size: 13px; font-weight: 700; text-decoration: none; }
+
+/* month filter */
+.month-picker { padding: 9px 12px; border: 1.5px solid var(--border); border-radius: var(--radius-md); font-size: 14px; font-weight: 700; color: var(--primary); background: var(--card); font-family: var(--font); }
+</style>
+</head>
+<body>
+
+<!-- Topbar -->
+<header class="topbar">
+  <div class="topbar-brand">
+    <span class="topbar-icon">🏗️</span>
+    <div>
+      <div class="topbar-title" id="contractorName">Labour Manager</div>
+      <div class="topbar-sub" id="contractorSub">Contractor Portal</div>
+    </div>
+  </div>
+  <button class="icon-btn" id="topSettingsBtn">⚙️</button>
+</header>
+
+<!-- ===================== SCREEN: LABOUR LIST ===================== -->
+<main id="screen-labour" class="screen active">
+  <div class="section-header">
+    <div class="section-title">👷 Labour</div>
+    <span class="badge" id="labourCount">0</span>
+  </div>
+  <div class="search-bar">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="labourSearch" placeholder="Search by name, type, ID…">
+  </div>
+  <div class="att-filter-row" id="typeFilterRow">
+    <button class="att-filter-btn active" data-filter="all">All</button>
+    <button class="att-filter-btn" data-filter="Mason">Mason</button>
+    <button class="att-filter-btn" data-filter="Electrician">Electrician</button>
+    <button class="att-filter-btn" data-filter="Plumber">Plumber</button>
+    <button class="att-filter-btn" data-filter="Painter">Painter</button>
+    <button class="att-filter-btn" data-filter="Centring">Centring</button>
+  </div>
+  <div id="labourList"></div>
+  <div style="height:80px"></div>
+  <button class="add-fab" id="addLabourBtn">+</button>
+</main>
+
+<!-- ===================== SCREEN: LABOUR DETAIL ===================== -->
+<main id="screen-detail" class="screen">
+  <button class="back-btn" id="detailBackBtn">⬅ Back</button>
+  <div class="detail-hero">
+    <div id="detailAvatarWrap"></div>
+    <div>
+      <div class="detail-name" id="detailName"></div>
+      <div class="detail-id" id="detailId"></div>
+      <div class="detail-chips" id="detailChips"></div>
+    </div>
+  </div>
+  <div class="detail-info-grid" id="detailInfoGrid"></div>
+  <div style="display:flex;gap:10px;margin-bottom:14px;">
+    <button class="primary-btn" id="detailEditBtn">✏️ Edit</button>
+    <button id="detailDocBtn" class="secondary-btn" style="margin-bottom:0;flex:1;">📄 View ID Doc</button>
+  </div>
+  <div class="report-section-title">📅 Attendance History</div>
+  <div id="detailAttHistory"></div>
+</main>
+
+<!-- ===================== SCREEN: ATTENDANCE ===================== -->
+<main id="screen-attendance" class="screen">
+  <div class="section-header">
+    <div class="section-title">📋 Attendance</div>
+    <input type="date" id="attDatePicker" style="padding:6px 10px;border:1.5px solid var(--border);border-radius:var(--radius-md);font-family:var(--font);font-weight:700;color:var(--primary);background:var(--card);font-size:13px;">
+  </div>
+  <div class="att-summary-bar">
+    <div class="att-summary-card"><div class="att-sum-num" id="sumPresent">0</div><div class="att-sum-label">Present</div></div>
+    <div class="att-summary-card"><div class="att-sum-num" id="sumAbsent">0</div><div class="att-sum-label">Absent</div></div>
+    <div class="att-summary-card"><div class="att-sum-num" id="sumPartial">0</div><div class="att-sum-label">Partial</div></div>
+  </div>
+  <div class="search-bar">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="attSearch" placeholder="Search labour…">
+  </div>
+  <div id="attList"></div>
+</main>
+
+<!-- ===================== SCREEN: REPORTS ===================== -->
+<main id="screen-reports" class="screen">
+  <div class="section-header">
+    <div class="section-title">📊 Reports</div>
+    <input type="month" id="reportMonth" class="month-picker">
+  </div>
+  <div class="report-stat-grid">
+    <div class="report-stat-card"><div class="report-stat-num" id="rTotalLabour">0</div><div class="report-stat-label">Total Labour</div></div>
+    <div class="report-stat-card"><div class="report-stat-num" id="rThisMonth">0</div><div class="report-stat-label">Days This Month</div></div>
+    <div class="report-stat-card"><div class="report-stat-num" id="rPresent">0</div><div class="report-stat-label">Present Today</div></div>
+    <div class="report-stat-card"><div class="report-stat-num" id="rRecords">0</div><div class="report-stat-label">Total Records</div></div>
+  </div>
+  <div style="display:flex;gap:10px;margin-bottom:14px;">
+    <button class="primary-btn wide-btn" id="exportCsvBtn">⬇️ Export CSV</button>
+  </div>
+  <div class="report-section-title">Top Present This Month</div>
+  <div id="topPresentList"></div>
+  <div class="report-section-title">Labour by Type</div>
+  <div id="typeBreakdown"></div>
+</main>
+
+<!-- ===================== SCREEN: SETTINGS ===================== -->
+<main id="screen-settings" class="screen">
+  <button class="back-btn" id="settingsBackBtn">⬅ Back</button>
+  <div class="section-title" style="margin-bottom:16px;">⚙️ Settings</div>
+
+  <div class="settings-section">
+    <div class="settings-label">Contractor Info</div>
+    <div class="card">
+      <div class="field-group">
+        <label class="field-label">Contractor / Company Name</label>
+        <input type="text" id="settingName" class="field-input" placeholder="Your Name / Company">
+      </div>
+      <div class="field-group">
+        <label class="field-label">Mobile Number</label>
+        <input type="tel" id="settingPhone" class="field-input" placeholder="98765 43210">
+      </div>
+      <div class="field-group">
+        <label class="field-label">Address / Site</label>
+        <textarea id="settingAddress" class="field-input" rows="2" placeholder="Site or office address"></textarea>
+      </div>
+      <button class="primary-btn wide-btn" id="saveSettingsBtn">Save Settings</button>
+    </div>
+  </div>
+
+  <div class="settings-section">
+    <div class="settings-label">Data</div>
+    <div class="card">
+      <div style="font-size:14px;font-weight:600;color:var(--text-soft);margin-bottom:10px;">Total Labour: <strong id="settingLabourCount">0</strong> &nbsp;|&nbsp; Total Attendance Records: <strong id="settingAttCount">0</strong></div>
+      <button class="danger-btn wide-btn" id="resetDataBtn">🗑️ Erase All Data</button>
+    </div>
+  </div>
+</main>
+
+<!-- Bottom nav -->
+<nav class="bottom-nav" id="mainNav">
+  <button class="nav-btn active" data-screen="labour"><div class="nav-icon">👷</div><div class="nav-label">Labour</div></button>
+  <button class="nav-btn" data-screen="attendance"><div class="nav-icon">📋</div><div class="nav-label">Attendance</div></button>
+  <button class="nav-btn" data-screen="reports"><div class="nav-icon">📊</div><div class="nav-label">Reports</div></button>
+</nav>
+
+<!-- ===================== MODAL: ADD / EDIT LABOUR ===================== -->
+<div class="modal-overlay" id="labourModal">
+  <div class="modal">
+    <button class="modal-close" id="labourModalClose">✕</button>
+    <div class="modal-title" id="labourModalTitle">Add Labour</div>
+
+    <!-- Photo -->
+    <div class="photo-picker-box" id="labourPhotoBox">
+      <img id="labourPhotoPreview" style="display:none;width:100%;height:100%;object-fit:cover;">
+      <span id="labourPhotoPlaceholder" class="photo-picker-placeholder">👤</span>
+    </div>
+    <div class="photo-btn-row">
+      <button id="labourGalleryBtn">🖼️ Gallery</button>
+      <button id="labourCameraBtn">📸 Camera</button>
+    </div>
+    <input type="file" id="labourPhotoGallery" accept="image/*" hidden>
+    <input type="file" id="labourPhotoCamera" accept="image/*" capture="user" hidden>
+
+    <!-- Fields -->
+    <div class="field-row">
+      <div class="field-group">
+        <label class="field-label">Employee ID</label>
+        <input type="text" id="empIdInput" class="field-input" readonly style="background:var(--bg);color:var(--steel);">
+      </div>
+      <div class="field-group">
+        <label class="field-label">Blood Group</label>
+        <select id="bloodGroupInput" class="field-select">
+          <option value="">Select</option>
+          <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+          <option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
+        </select>
+      </div>
+    </div>
+    <div class="field-group">
+      <label class="field-label">Full Name *</label>
+      <input type="text" id="nameInput" class="field-input" placeholder="e.g. Rajan Kumar">
+    </div>
+    <div class="field-group">
+      <label class="field-label">Father's Name</label>
+      <input type="text" id="fatherInput" class="field-input" placeholder="Father's full name">
+    </div>
+    <div class="field-group">
+      <label class="field-label">Mobile Number</label>
+      <input type="tel" id="mobileInput" class="field-input" inputmode="numeric" maxlength="10" placeholder="10-digit mobile">
+    </div>
+    <div class="field-group">
+      <label class="field-label">Address</label>
+      <textarea id="addressInput" class="field-input" rows="2" placeholder="Full address"></textarea>
+    </div>
+    <div class="field-row">
+      <div class="field-group">
+        <label class="field-label">Employee Type *</label>
+        <select id="typeInput" class="field-select">
+          <option value="">Select Type</option>
+          <option>Mason</option>
+          <option>Electrician</option>
+          <option>Plumber</option>
+          <option>Painter</option>
+          <option>Centring</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Grade *</label>
+        <select id="gradeInput" class="field-select">
+          <option value="">Select Grade</option>
+          <option>Expert</option>
+          <option>Middle</option>
+          <option>Junior</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- ID Document -->
+    <div class="field-group">
+      <label class="field-label">ID Proof (Photo / PDF)</label>
+      <div id="docPreviewWrap" style="display:none;" class="doc-preview">
+        <span class="doc-icon" id="docIcon">📄</span>
+        <span class="doc-name" id="docName"></span>
+        <button class="doc-remove" id="docRemoveBtn">✕</button>
+      </div>
+      <div class="photo-btn-row" id="docBtnRow">
+        <button id="docGalleryBtn">🖼️ Gallery</button>
+        <button id="docCameraBtn">📸 Camera</button>
+        <button id="docFileBtn">📂 PDF</button>
+      </div>
+      <input type="file" id="docGalleryInput" accept="image/*" hidden>
+      <input type="file" id="docCameraInput" accept="image/*" capture="environment" hidden>
+      <input type="file" id="docFileInput" accept="application/pdf" hidden>
+    </div>
+
+    <div class="modal-actions">
+      <button class="danger-btn" id="deleteLabourBtn" style="display:none;">🗑️ Delete</button>
+      <button class="primary-btn" id="saveLabourBtn">✅ Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MODAL: ATTENDANCE CAPTURE ===================== -->
+<div class="modal-overlay" id="attModal">
+  <div class="modal">
+    <button class="modal-close" id="attModalClose">✕</button>
+    <div class="modal-title" id="attModalTitle">Mark Attendance</div>
+
+    <div class="time-display" id="attLiveTime">--:--:--</div>
+    <div class="date-display" id="attLiveDate"></div>
+
+    <video id="camVideo" class="camera-preview" autoplay playsinline muted style="display:none;"></video>
+    <canvas id="snapCanvas"></canvas>
+
+    <div class="att-photo-ring" id="attPhotoRing">
+      <img id="attCapturedPhoto" style="display:none;width:100%;height:100%;object-fit:cover;">
+      <span id="attPhotoPlaceholder">📷</span>
+    </div>
+
+    <div class="location-bar" id="locationBar">
+      <span class="loc-icon">📍</span>
+      <span class="loc-text" id="locText">Fetching location…</span>
+    </div>
+
+    <div id="attActionArea">
+      <button class="primary-btn wide-btn" id="openCameraBtn" style="margin-bottom:10px;">📸 Open Camera</button>
+      <button class="primary-btn wide-btn" id="captureBtn" style="display:none;margin-bottom:10px;">📷 Capture Photo</button>
+      <button class="primary-btn wide-btn" id="retakeBtn" style="display:none;margin-bottom:10px;">🔄 Retake</button>
+      <button class="primary-btn wide-btn" id="confirmAttBtn" style="display:none;background:var(--green);">✅ Confirm Attendance</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ===================================================================
+// DATABASE (localStorage only)
+// ===================================================================
+const DB = {
+  get labour()       { return JSON.parse(localStorage.getItem('lm_labour') || '[]'); },
+  set labour(v)      { localStorage.setItem('lm_labour', JSON.stringify(v)); },
+  get attendance()   { return JSON.parse(localStorage.getItem('lm_att') || '[]'); },
+  set attendance(v)  { localStorage.setItem('lm_att', JSON.stringify(v)); },
+  get nextId()       { return parseInt(localStorage.getItem('lm_nextid') || '1001', 10); },
+  set nextId(v)      { localStorage.setItem('lm_nextid', String(v)); },
+  get settings()     { return JSON.parse(localStorage.getItem('lm_settings') || '{"name":"Labour Manager","phone":"","address":""}'); },
+  set settings(v)    { localStorage.setItem('lm_settings', JSON.stringify(v)); },
+};
+
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+
+// ===================================================================
+// NAVIGATION
+// ===================================================================
+let currentScreen = 'labour';
+let detailReturnScreen = 'labour';
+
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.screen === name));
+  const nav = document.getElementById('mainNav');
+  const noNav = ['settings','detail'].includes(name);
+  nav.style.display = noNav ? 'none' : 'flex';
+  const fabEl = document.querySelector('.add-fab');
+  if (fabEl) fabEl.style.display = name === 'labour' ? 'flex' : 'none';
+  currentScreen = name;
+  if (name === 'labour') renderLabour();
+  if (name === 'attendance') { setAttDate(document.getElementById('attDatePicker').value || todayStr()); renderAttendance(); }
+  if (name === 'reports') renderReports();
+  if (name === 'settings') renderSettings();
+}
+
+document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => showScreen(btn.dataset.screen)));
+document.getElementById('topSettingsBtn').addEventListener('click', () => showScreen('settings'));
+document.getElementById('settingsBackBtn').addEventListener('click', () => showScreen('labour'));
+document.getElementById('detailBackBtn').addEventListener('click', () => showScreen(detailReturnScreen));
+
+// ===================================================================
+// TOAST
+// ===================================================================
+let toastTimer;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 3000);
+}
+
+// ===================================================================
+// HELPERS
+// ===================================================================
+function todayStr() {
+  const d = new Date();
+  return d.toISOString().slice(0,10);
+}
+
+function gradeChipClass(g) {
+  if (!g) return 'chip-grade-junior';
+  const m = { expert: 'chip-grade-expert', middle: 'chip-grade-middle', junior: 'chip-grade-junior' };
+  return m[g.toLowerCase()] || 'chip-grade-junior';
+}
+
+function compressImage(file, maxDim, quality) {
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        let { width, height } = img;
+        if (width > height && width > maxDim) { height = Math.round(height * maxDim / width); width = maxDim; }
+        else if (height > maxDim) { width = Math.round(width * maxDim / height); height = maxDim; }
+        const c = document.createElement('canvas');
+        c.width = width; c.height = height;
+        c.getContext('2d').drawImage(img, 0, 0, width, height);
+        resolve(c.toDataURL('image/jpeg', quality));
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function readFileAsDataUrl(file) {
+  return new Promise(resolve => {
+    const r = new FileReader();
+    r.onload = e => resolve(e.target.result);
+    r.readAsDataURL(file);
+  });
+}
+
+// ===================================================================
+// RENDER LABOUR LIST
+// ===================================================================
+let typeFilter = 'all';
+let labourSearchQ = '';
+
+document.querySelectorAll('#typeFilterRow .att-filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#typeFilterRow .att-filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    typeFilter = btn.dataset.filter;
+    renderLabour();
+  });
+});
+
+document.getElementById('labourSearch').addEventListener('input', e => {
+  labourSearchQ = e.target.value.toLowerCase();
+  renderLabour();
+});
+
+function renderLabour() {
+  const all = DB.labour;
+  let items = all.filter(l => {
+    const matchType = typeFilter === 'all' || l.type === typeFilter;
+    const q = labourSearchQ;
+    const matchQ = !q || l.name?.toLowerCase().includes(q) || l.empId?.toLowerCase().includes(q) || l.type?.toLowerCase().includes(q);
+    return matchType && matchQ;
+  });
+  document.getElementById('labourCount').textContent = all.length;
+  const list = document.getElementById('labourList');
+  if (items.length === 0) {
+    list.innerHTML = `<div class="empty-state"><div class="empty-icon">👷</div><div class="empty-text">${all.length === 0 ? 'No labour added yet' : 'No results found'}</div><div class="empty-sub">${all.length === 0 ? 'Tap + to add your first labour' : 'Try a different search'}</div></div>`;
+    return;
+  }
+  list.innerHTML = '';
+  items.forEach(l => {
+    const div = document.createElement('div');
+    div.className = 'labour-card';
+    const avatarHtml = l.photo
+      ? `<img class="labour-avatar" src="${l.photo}" alt="${l.name}">`
+      : `<div class="labour-avatar-placeholder">👤</div>`;
+    div.innerHTML = `
+      ${avatarHtml}
+      <div class="labour-info">
+        <div class="labour-name">${l.name || 'Unknown'}</div>
+        <div class="labour-meta">${l.fatherName ? 'S/o ' + l.fatherName : ''} ${l.mobile ? '· 📞 ' + l.mobile : ''}</div>
+        <div class="labour-chips">
+          ${l.type ? `<span class="chip chip-type">${l.type}</span>` : ''}
+          ${l.grade ? `<span class="chip ${gradeChipClass(l.grade)}">${l.grade}</span>` : ''}
+          ${l.bloodGroup ? `<span class="chip chip-blood">🩸 ${l.bloodGroup}</span>` : ''}
+        </div>
+      </div>
+      <div style="text-align:right;flex-shrink:0;">
+        <div class="id-card-badge">${l.empId || ''}</div>
+        ${todayStatus(l.id)}
+      </div>
+    `;
+    div.addEventListener('click', () => openDetail(l.id));
+    list.appendChild(div);
+  });
+}
+
+function todayStatus(lid) {
+  const rec = DB.attendance.find(a => a.labourId === lid && a.date === todayStr());
+  if (!rec) return `<div style="margin-top:6px;font-size:11px;color:var(--steel);font-weight:700;">Not marked</div>`;
+  if (rec.timeIn && rec.timeOut) return `<div style="margin-top:6px;font-size:11px;color:var(--green);font-weight:700;">✅ Full day</div>`;
+  if (rec.timeIn) return `<div style="margin-top:6px;font-size:11px;color:var(--accent);font-weight:700;">⏰ In only</div>`;
+  return '';
+}
+
+// ===================================================================
+// LABOUR DETAIL
+// ===================================================================
+let viewingLabourId = null;
+
+function openDetail(id) {
+  viewingLabourId = id;
+  detailReturnScreen = currentScreen;
+  const l = DB.labour.find(x => x.id === id);
+  if (!l) return;
+
+  // Avatar
+  const wrap = document.getElementById('detailAvatarWrap');
+  wrap.innerHTML = l.photo
+    ? `<img class="detail-avatar" src="${l.photo}">`
+    : `<div class="detail-avatar-ph">👤</div>`;
+
+  document.getElementById('detailName').textContent = l.name || 'Unknown';
+  document.getElementById('detailId').textContent = l.empId || '';
+
+  const chips = document.getElementById('detailChips');
+  chips.innerHTML = [
+    l.type ? `<span class="chip chip-type">${l.type}</span>` : '',
+    l.grade ? `<span class="chip ${gradeChipClass(l.grade)}">${l.grade}</span>` : '',
+    l.bloodGroup ? `<span class="chip chip-blood">🩸 ${l.bloodGroup}</span>` : '',
+  ].join('');
+
+  const grid = document.getElementById('detailInfoGrid');
+  const cells = [
+    ['Father', l.fatherName || '—'],
+    ['Mobile', l.mobile || '—'],
+    ['Address', l.address || '—'],
+    ['Blood Group', l.bloodGroup || '—'],
+    ['Type', l.type || '—'],
+    ['Grade', l.grade || '—'],
+  ];
+  grid.innerHTML = cells.map(([label, val]) =>
+    `<div class="detail-info-cell"><div class="detail-info-label">${label}</div><div class="detail-info-value">${val}</div></div>`
+  ).join('');
+
+  // Edit button
+  document.getElementById('detailEditBtn').onclick = () => openLabourModal(id);
+
+  // Doc button
+  const docBtn = document.getElementById('detailDocBtn');
+  if (l.doc) {
+    docBtn.style.display = 'block';
+    docBtn.onclick = () => {
+      const w = window.open();
+      w.document.write(`<img src="${l.doc}" style="max-width:100%">`);
+    };
+  } else {
+    docBtn.style.display = 'none';
+  }
+
+  // Attendance history
+  const hist = DB.attendance.filter(a => a.labourId === id).sort((a,b) => b.date.localeCompare(a.date)).slice(0, 30);
+  const histDiv = document.getElementById('detailAttHistory');
+  if (hist.length === 0) {
+    histDiv.innerHTML = `<div class="empty-state" style="padding:20px"><div class="empty-text">No attendance records yet</div></div>`;
+  } else {
+    histDiv.innerHTML = hist.map(a => `
+      <div class="att-history-row">
+        <div>
+          <div class="att-history-date">📅 ${a.date}</div>
+          <div class="att-history-times">
+            ${a.timeIn ? `IN: ${a.timeIn}` : ''}
+            ${a.timeOut ? ` · OUT: ${a.timeOut}` : ''}
+          </div>
+          ${a.location ? `<div style="font-size:11px;color:var(--steel);margin-top:2px;">📍 ${a.location}</div>` : ''}
+        </div>
+        ${a.photoIn ? `<img class="att-history-photo" src="${a.photoIn}" alt="">` : '<span style="font-size:24px">🕐</span>'}
+      </div>
+    `).join('');
+  }
+
+  showScreen('detail');
+}
+
+// ===================================================================
+// ADD / EDIT LABOUR MODAL
+// ===================================================================
+let editingId = null;
+let pendingLabourPhoto = null;
+let pendingDoc = null;
+let pendingDocName = '';
+
+function openLabourModal(id) {
+  editingId = id || null;
+  pendingLabourPhoto = null;
+  pendingDoc = null;
+  pendingDocName = '';
+
+  const modal = document.getElementById('labourModal');
+  const isEdit = !!id;
+  document.getElementById('labourModalTitle').textContent = isEdit ? 'Edit Labour' : 'Add Labour';
+  document.getElementById('deleteLabourBtn').style.display = isEdit ? 'block' : 'none';
+
+  // Reset
+  document.getElementById('labourPhotoPreview').style.display = 'none';
+  document.getElementById('labourPhotoPlaceholder').style.display = 'flex';
+  document.getElementById('nameInput').value = '';
+  document.getElementById('fatherInput').value = '';
+  document.getElementById('mobileInput').value = '';
+  document.getElementById('addressInput').value = '';
+  document.getElementById('typeInput').value = '';
+  document.getElementById('gradeInput').value = '';
+  document.getElementById('bloodGroupInput').value = '';
+  document.getElementById('docPreviewWrap').style.display = 'none';
+  document.getElementById('docBtnRow').style.display = 'flex';
+  document.getElementById('docName').textContent = '';
+
+  if (isEdit) {
+    const l = DB.labour.find(x => x.id === id);
+    if (!l) return;
+    document.getElementById('empIdInput').value = l.empId || '';
+    document.getElementById('nameInput').value = l.name || '';
+    document.getElementById('fatherInput').value = l.fatherName || '';
+    document.getElementById('mobileInput').value = l.mobile || '';
+    document.getElementById('addressInput').value = l.address || '';
+    document.getElementById('typeInput').value = l.type || '';
+    document.getElementById('gradeInput').value = l.grade || '';
+    document.getElementById('bloodGroupInput').value = l.bloodGroup || '';
+    if (l.photo) {
+      document.getElementById('labourPhotoPreview').src = l.photo;
+      document.getElementById('labourPhotoPreview').style.display = 'block';
+      document.getElementById('labourPhotoPlaceholder').style.display = 'none';
+    }
+    if (l.doc) {
+      document.getElementById('docPreviewWrap').style.display = 'flex';
+      document.getElementById('docBtnRow').style.display = 'none';
+      document.getElementById('docName').textContent = l.docName || 'ID Document';
+      document.getElementById('docIcon').textContent = l.docName?.endsWith('.pdf') ? '📋' : '🖼️';
+    }
+  } else {
+    const nextId = DB.nextId;
+    document.getElementById('empIdInput').value = 'EMP-' + nextId;
+  }
+
+  modal.classList.add('active');
+}
+
+document.getElementById('addLabourBtn').addEventListener('click', () => openLabourModal(null));
+document.getElementById('labourModalClose').addEventListener('click', () => document.getElementById('labourModal').classList.remove('active'));
+
+// Photo buttons
+document.getElementById('labourGalleryBtn').addEventListener('click', () => document.getElementById('labourPhotoGallery').click());
+document.getElementById('labourCameraBtn').addEventListener('click', () => document.getElementById('labourPhotoCamera').click());
+
+function handleLabourPhoto(e) {
+  const file = e.target.files[0]; if (!file) return;
+  compressImage(file, 400, 0.8).then(url => {
+    pendingLabourPhoto = url;
+    document.getElementById('labourPhotoPreview').src = url;
+    document.getElementById('labourPhotoPreview').style.display = 'block';
+    document.getElementById('labourPhotoPlaceholder').style.display = 'none';
+  });
+  e.target.value = '';
+}
+document.getElementById('labourPhotoGallery').addEventListener('change', handleLabourPhoto);
+document.getElementById('labourPhotoCamera').addEventListener('change', handleLabourPhoto);
+
+// Doc buttons
+document.getElementById('docGalleryBtn').addEventListener('click', () => document.getElementById('docGalleryInput').click());
+document.getElementById('docCameraBtn').addEventListener('click', () => document.getElementById('docCameraInput').click());
+document.getElementById('docFileBtn').addEventListener('click', () => document.getElementById('docFileInput').click());
+
+async function handleDocFile(e, isPdf) {
+  const file = e.target.files[0]; if (!file) return;
+  let dataUrl;
+  if (isPdf) {
+    dataUrl = await readFileAsDataUrl(file);
+  } else {
+    dataUrl = await compressImage(file, 800, 0.85);
+  }
+  pendingDoc = dataUrl;
+  pendingDocName = file.name;
+  document.getElementById('docPreviewWrap').style.display = 'flex';
+  document.getElementById('docBtnRow').style.display = 'none';
+  document.getElementById('docName').textContent = file.name;
+  document.getElementById('docIcon').textContent = isPdf ? '📋' : '🖼️';
+  e.target.value = '';
+}
+document.getElementById('docGalleryInput').addEventListener('change', e => handleDocFile(e, false));
+document.getElementById('docCameraInput').addEventListener('change', e => handleDocFile(e, false));
+document.getElementById('docFileInput').addEventListener('change', e => handleDocFile(e, true));
+document.getElementById('docRemoveBtn').addEventListener('click', () => {
+  pendingDoc = null; pendingDocName = '';
+  document.getElementById('docPreviewWrap').style.display = 'none';
+  document.getElementById('docBtnRow').style.display = 'flex';
+  if (editingId) {
+    const items = DB.labour;
+    const l = items.find(x => x.id === editingId);
+    if (l) { l.doc = null; l.docName = null; DB.labour = items; }
+  }
+});
+
+// Save
+document.getElementById('saveLabourBtn').addEventListener('click', () => {
+  const name = document.getElementById('nameInput').value.trim();
+  const type = document.getElementById('typeInput').value;
+  const grade = document.getElementById('gradeInput').value;
+  if (!name) { toast('Please enter a name'); return; }
+  if (!type) { toast('Please select employee type'); return; }
+  if (!grade) { toast('Please select a grade'); return; }
+
+  const items = DB.labour;
+  if (editingId) {
+    const l = items.find(x => x.id === editingId);
+    l.name = name;
+    l.fatherName = document.getElementById('fatherInput').value.trim();
+    l.mobile = document.getElementById('mobileInput').value.trim();
+    l.address = document.getElementById('addressInput').value.trim();
+    l.type = type;
+    l.grade = grade;
+    l.bloodGroup = document.getElementById('bloodGroupInput').value;
+    if (pendingLabourPhoto) l.photo = pendingLabourPhoto;
+    if (pendingDoc) { l.doc = pendingDoc; l.docName = pendingDocName; }
+    DB.labour = items;
+    toast('Labour updated ✅');
+  } else {
+    const nextId = DB.nextId;
+    const newL = {
+      id: uid(),
+      empId: 'EMP-' + nextId,
+      name,
+      fatherName: document.getElementById('fatherInput').value.trim(),
+      mobile: document.getElementById('mobileInput').value.trim(),
+      address: document.getElementById('addressInput').value.trim(),
+      type,
+      grade,
+      bloodGroup: document.getElementById('bloodGroupInput').value,
+      photo: pendingLabourPhoto || null,
+      doc: pendingDoc || null,
+      docName: pendingDocName || null,
+      createdAt: Date.now(),
+    };
+    items.push(newL);
+    DB.labour = items;
+    DB.nextId = nextId + 1;
+    toast('Labour added ✅');
+  }
+  document.getElementById('labourModal').classList.remove('active');
+  renderLabour();
+  if (viewingLabourId === editingId) openDetail(editingId);
+});
+
+// Delete
+document.getElementById('deleteLabourBtn').addEventListener('click', () => {
+  if (!editingId) return;
+  if (!confirm('Delete this labour? All attendance records will also be removed.')) return;
+  DB.labour = DB.labour.filter(x => x.id !== editingId);
+  DB.attendance = DB.attendance.filter(a => a.labourId !== editingId);
+  document.getElementById('labourModal').classList.remove('active');
+  toast('Labour deleted');
+  showScreen('labour');
+});
+
+// ===================================================================
+// ATTENDANCE SCREEN
+// ===================================================================
+let attDate = todayStr();
+
+function setAttDate(d) {
+  attDate = d;
+  document.getElementById('attDatePicker').value = d;
+}
+
+document.getElementById('attDatePicker').addEventListener('change', e => {
+  setAttDate(e.target.value);
+  renderAttendance();
+});
+
+let attSearchQ = '';
+document.getElementById('attSearch').addEventListener('input', e => {
+  attSearchQ = e.target.value.toLowerCase();
+  renderAttendance();
+});
+
+function renderAttendance() {
+  const labour = DB.labour;
+  const attRecs = DB.attendance.filter(a => a.date === attDate);
+
+  let present = 0, partial = 0;
+  attRecs.forEach(a => {
+    if (a.timeIn && a.timeOut) present++;
+    else if (a.timeIn) partial++;
+  });
+  const absent = labour.length - present - partial;
+
+  document.getElementById('sumPresent').textContent = present;
+  document.getElementById('sumAbsent').textContent = Math.max(0, absent);
+  document.getElementById('sumPartial').textContent = partial;
+
+  const filtered = labour.filter(l => {
+    const q = attSearchQ;
+    return !q || l.name?.toLowerCase().includes(q) || l.type?.toLowerCase().includes(q);
+  });
+
+  const list = document.getElementById('attList');
+  if (filtered.length === 0) {
+    list.innerHTML = `<div class="empty-state"><div class="empty-icon">📋</div><div class="empty-text">No labour found</div></div>`;
+    return;
+  }
+  list.innerHTML = '';
+  filtered.forEach(l => {
+    const rec = attRecs.find(a => a.labourId === l.id);
+    const statusClass = rec ? (rec.timeIn && rec.timeOut ? 'present' : 'partial') : 'absent';
+
+    const row = document.createElement('div');
+    row.className = 'att-row';
+    row.innerHTML = `
+      <div class="att-status ${statusClass}"></div>
+      ${l.photo ? `<img style="width:38px;height:38px;border-radius:50%;object-fit:cover;border:1.5px solid var(--border);" src="${l.photo}">` : `<div style="width:38px;height:38px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:18px;">👤</div>`}
+      <div class="att-row-info">
+        <div class="att-row-name">${l.name}</div>
+        <div class="att-row-meta">${l.empId} · ${l.type || ''}</div>
+        ${rec?.location ? `<div style="font-size:11px;color:var(--steel);margin-top:2px;">📍 ${rec.location}</div>` : ''}
+      </div>
+      <div class="att-times">
+        ${rec?.timeIn ? `<div class="att-time-label">TIME IN</div><div class="att-time-val">${rec.timeIn}</div>` : ''}
+        ${rec?.timeOut ? `<div class="att-time-label" style="margin-top:4px;">TIME OUT</div><div class="att-time-val">${rec.timeOut}</div>` : ''}
+        ${!rec ? `<div style="font-size:12px;color:var(--steel);font-weight:700;">Absent</div>` : ''}
+      </div>
+    `;
+
+    // Click to mark attendance
+    row.style.cursor = 'pointer';
+    row.addEventListener('click', () => openAttModal(l.id));
+    list.appendChild(row);
+  });
+}
+
+// ===================================================================
+// ATTENDANCE CAPTURE MODAL (Live Camera + Location)
+// ===================================================================
+let attLabourId = null;
+let attStream = null;
+let capturedAttPhoto = null;
+let capturedLocation = null;
+let liveTimerInterval = null;
+
+function openAttModal(labourId) {
+  attLabourId = labourId;
+  capturedAttPhoto = null;
+  capturedLocation = null;
+
+  const l = DB.labour.find(x => x.id === labourId);
+  const rec = DB.attendance.find(a => a.labourId === labourId && a.date === attDate);
+
+  const actionLabel = !rec ? 'Mark Time In' : (!rec.timeOut ? 'Mark Time Out' : 'Already Completed');
+  document.getElementById('attModalTitle').textContent = `${l?.name || ''} — ${actionLabel}`;
+
+  // Reset UI
+  document.getElementById('attCapturedPhoto').style.display = 'none';
+  document.getElementById('attPhotoPlaceholder').style.display = 'flex';
+  document.getElementById('camVideo').style.display = 'none';
+  document.getElementById('openCameraBtn').style.display = rec?.timeOut ? 'none' : 'block';
+  document.getElementById('captureBtn').style.display = 'none';
+  document.getElementById('retakeBtn').style.display = 'none';
+  document.getElementById('confirmAttBtn').style.display = 'none';
+  document.getElementById('locText').textContent = 'Fetching location…';
+
+  // Start live clock
+  clearInterval(liveTimerInterval);
+  updateLiveClock();
+  liveTimerInterval = setInterval(updateLiveClock, 1000);
+
+  // Get location
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(pos => {
+      const { latitude, longitude } = pos.coords;
+      capturedLocation = `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
+      document.getElementById('locText').textContent = capturedLocation;
+    }, () => {
+      capturedLocation = 'Location unavailable';
+      document.getElementById('locText').textContent = capturedLocation;
+    }, { timeout: 10000 });
+  } else {
+    capturedLocation = 'Not supported';
+    document.getElementById('locText').textContent = capturedLocation;
+  }
+
+  if (rec?.timeOut) {
+    document.getElementById('locText').textContent = rec.location || '—';
+  }
+
+  document.getElementById('attModal').classList.add('active');
+}
+
+function updateLiveClock() {
+  const now = new Date();
+  document.getElementById('attLiveTime').textContent = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  document.getElementById('attLiveDate').textContent = now.toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+}
+
+document.getElementById('attModalClose').addEventListener('click', () => {
+  stopCamera();
+  clearInterval(liveTimerInterval);
+  document.getElementById('attModal').classList.remove('active');
+});
+
+document.getElementById('openCameraBtn').addEventListener('click', async () => {
+  try {
+    attStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
+    const video = document.getElementById('camVideo');
+    video.srcObject = attStream;
+    video.style.display = 'block';
+    document.getElementById('openCameraBtn').style.display = 'none';
+    document.getElementById('captureBtn').style.display = 'block';
+  } catch(e) {
+    toast('Camera access denied. Please allow camera.');
+  }
+});
+
+document.getElementById('captureBtn').addEventListener('click', () => {
+  const video = document.getElementById('camVideo');
+  const canvas = document.getElementById('snapCanvas');
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  canvas.getContext('2d').drawImage(video, 0, 0);
+  capturedAttPhoto = canvas.toDataURL('image/jpeg', 0.75);
+
+  document.getElementById('attCapturedPhoto').src = capturedAttPhoto;
+  document.getElementById('attCapturedPhoto').style.display = 'block';
+  document.getElementById('attPhotoPlaceholder').style.display = 'none';
+
+  video.style.display = 'none';
+  stopCamera();
+  document.getElementById('captureBtn').style.display = 'none';
+  document.getElementById('retakeBtn').style.display = 'block';
+  document.getElementById('confirmAttBtn').style.display = 'block';
+});
+
+document.getElementById('retakeBtn').addEventListener('click', async () => {
+  capturedAttPhoto = null;
+  document.getElementById('attCapturedPhoto').style.display = 'none';
+  document.getElementById('attPhotoPlaceholder').style.display = 'flex';
+  document.getElementById('retakeBtn').style.display = 'none';
+  document.getElementById('confirmAttBtn').style.display = 'none';
+  // Reopen camera
+  document.getElementById('openCameraBtn').style.display = 'none';
+  try {
+    attStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+    const video = document.getElementById('camVideo');
+    video.srcObject = attStream;
+    video.style.display = 'block';
+    document.getElementById('captureBtn').style.display = 'block';
+  } catch(e) { toast('Camera error'); }
+});
+
+document.getElementById('confirmAttBtn').addEventListener('click', () => {
+  if (!capturedAttPhoto) { toast('Please capture a photo first'); return; }
+  const now = new Date();
+  const timeStr = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+  const records = DB.attendance;
+  const existing = records.find(a => a.labourId === attLabourId && a.date === attDate);
+
+  if (existing) {
+    if (!existing.timeOut) {
+      existing.timeOut = timeStr;
+      existing.photoOut = capturedAttPhoto;
+      existing.locationOut = capturedLocation;
+    }
+  } else {
+    records.push({
+      id: uid(),
+      labourId: attLabourId,
+      date: attDate,
+      timeIn: timeStr,
+      timeOut: null,
+      photoIn: capturedAttPhoto,
+      photoOut: null,
+      location: capturedLocation,
+      locationOut: null,
+      capturedAt: Date.now(),
+    });
+  }
+  DB.attendance = records;
+
+  stopCamera();
+  clearInterval(liveTimerInterval);
+  document.getElementById('attModal').classList.remove('active');
+  toast('Attendance marked ✅');
+  renderAttendance();
+});
+
+function stopCamera() {
+  if (attStream) {
+    attStream.getTracks().forEach(t => t.stop());
+    attStream = null;
+  }
+}
+
+// ===================================================================
+// REPORTS SCREEN
+// ===================================================================
+function renderReports() {
+  const labour = DB.labour;
+  const att = DB.attendance;
+  const monthVal = document.getElementById('reportMonth').value || new Date().toISOString().slice(0,7);
+
+  const monthAtt = att.filter(a => a.date.startsWith(monthVal));
+  const todayAtt = att.filter(a => a.date === todayStr() && a.timeIn);
+
+  document.getElementById('rTotalLabour').textContent = labour.length;
+  document.getElementById('rThisMonth').textContent = monthAtt.length;
+  document.getElementById('rPresent').textContent = todayAtt.length;
+  document.getElementById('rRecords').textContent = att.length;
+
+  // Top present
+  const countMap = {};
+  monthAtt.forEach(a => { countMap[a.labourId] = (countMap[a.labourId] || 0) + 1; });
+  const topList = Object.entries(countMap)
+    .sort((a,b) => b[1]-a[1]).slice(0,5)
+    .map(([id, days]) => {
+      const l = labour.find(x => x.id === id);
+      return { name: l?.name || id, days };
+    });
+
+  const topDiv = document.getElementById('topPresentList');
+  topDiv.innerHTML = topList.length ? topList.map((x,i) =>
+    `<div class="att-history-row"><div class="att-history-date">${i+1}. ${x.name}</div><div class="att-history-times">${x.days} day${x.days !== 1 ? 's' : ''}</div></div>`
+  ).join('') : '<div class="empty-state" style="padding:16px"><div class="empty-text">No data for this month</div></div>';
+
+  // Type breakdown
+  const typeMap = {};
+  labour.forEach(l => { typeMap[l.type || 'Unknown'] = (typeMap[l.type || 'Unknown'] || 0) + 1; });
+  const typeDiv = document.getElementById('typeBreakdown');
+  typeDiv.innerHTML = Object.entries(typeMap).map(([type, count]) =>
+    `<div class="att-history-row"><div class="att-history-date">${type}</div><div class="att-history-times">${count} worker${count !== 1 ? 's' : ''}</div></div>`
+  ).join('') || '<div class="empty-state" style="padding:16px"><div class="empty-text">No labour added yet</div></div>';
+}
+
+document.getElementById('reportMonth').addEventListener('change', renderReports);
+
+// Export CSV
+document.getElementById('exportCsvBtn').addEventListener('click', () => {
+  const labour = DB.labour;
+  const att = DB.attendance;
+  const monthVal = document.getElementById('reportMonth').value || new Date().toISOString().slice(0,7);
+  const rows = att.filter(a => a.date.startsWith(monthVal));
+  if (rows.length === 0) { toast('No data to export'); return; }
+
+  let csv = 'Date,Employee ID,Name,Type,Grade,Time In,Time Out,Location\n';
+  rows.sort((a,b) => a.date.localeCompare(b.date)).forEach(r => {
+    const l = labour.find(x => x.id === r.labourId) || {};
+    csv += `${r.date},${l.empId||''},${(l.name||'').replace(/,/g,' ')},${l.type||''},${l.grade||''},${r.timeIn||''},${r.timeOut||''},"${(r.location||'').replace(/"/g,'')}"\n`;
+  });
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `attendance_${monthVal}.csv`;
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a); URL.revokeObjectURL(url);
+  toast('CSV exported ✅');
+});
+
+// ===================================================================
+// SETTINGS SCREEN
+// ===================================================================
+function renderSettings() {
+  const s = DB.settings;
+  document.getElementById('settingName').value = s.name || '';
+  document.getElementById('settingPhone').value = s.phone || '';
+  document.getElementById('settingAddress').value = s.address || '';
+  document.getElementById('settingLabourCount').textContent = DB.labour.length;
+  document.getElementById('settingAttCount').textContent = DB.attendance.length;
+}
+
+document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+  const s = {
+    name: document.getElementById('settingName').value.trim(),
+    phone: document.getElementById('settingPhone').value.trim(),
+    address: document.getElementById('settingAddress').value.trim(),
+  };
+  DB.settings = s;
+  applySettings();
+  toast('Settings saved ✅');
+});
+
+document.getElementById('resetDataBtn').addEventListener('click', () => {
+  if (!confirm('Erase ALL labour and attendance data? This cannot be undone.')) return;
+  localStorage.removeItem('lm_labour');
+  localStorage.removeItem('lm_att');
+  localStorage.removeItem('lm_nextid');
+  toast('All data erased');
+  renderSettings();
+  renderLabour();
+});
+
+function applySettings() {
+  const s = DB.settings;
+  document.getElementById('contractorName').textContent = s.name || 'Labour Manager';
+  document.getElementById('contractorSub').textContent = s.phone ? '📞 ' + s.phone : 'Contractor Portal';
+}
+
+// ===================================================================
+// INIT
+// ===================================================================
+// Set today's date on attendance picker
+document.getElementById('attDatePicker').value = todayStr();
+// Set report month
+document.getElementById('reportMonth').value = new Date().toISOString().slice(0,7);
+// Apply settings
+applySettings();
+// Render initial screen
+renderLabour();
+</script>
+</body>
+</html>
